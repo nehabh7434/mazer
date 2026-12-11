@@ -1,0 +1,24 @@
+<div class="sidebar-wrapper active">
+    <div class="sidebar-header d-flex justify-content-between align-items-center">
+        <a href="index.html" class="an-brand">
+            <span class="an-brand-mark"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+            Northline
+        </a>
+        <button type="button" class="btn btn-sm sidebar-hide d-xl-none" aria-label="Close navigation">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+    </div>
+    <nav class="sidebar-menu" aria-label="Dashboard sections">
+        <p class="sidebar-title">Analytics</p>
+        <ul class="menu">
+            {% for link in [['overview', 'grid-1x2', 'Overview'], ['trend', 'graph-up', 'Revenue trend'],
+                            ['breakdown', 'bar-chart', 'Breakdown'], ['orders', 'receipt', 'Orders']] %}
+            <li class="sidebar-item {{ 'active' if loop.first }}">
+                <a href="#{{ link[0] }}" class="sidebar-link">
+                    <i class="bi bi-{{ link[1] }}" aria-hidden="true"></i><span>{{ link[2] }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+</div>

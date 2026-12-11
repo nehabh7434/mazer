@@ -1,324 +1,155 @@
-{% set title = 'Dashboard' %}
+{% set title = 'Business analytics' %}
 {% set filename = 'index.html' %}
 
-{% extends 'src/layouts/master.html' %}
-
-{% block styles %}
-<link rel="stylesheet" href="/assets/scss/iconly.scss">
-{% endblock %}
+{% extends 'src/layouts/analytics.html' %}
 
 {% block content %}
-<div class="page-heading">
-    <h3>Profile Statistics</h3>
-</div> 
-<div class="page-content"> 
-    <section class="row">
-        <div class="col-12 col-lg-9">
-            <div class="row">
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card">
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon purple mb-2">
-                                        <i class="iconly-boldShow"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Profile Views</h6>
-                                    <h6 class="font-extrabold mb-0">112.000</h6>
-                                </div>
-                            </div> 
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card"> 
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon blue mb-2">
-                                        <i class="iconly-boldProfile"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Followers</h6>
-                                    <h6 class="font-extrabold mb-0">183.000</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card">
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon green mb-2">
-                                        <i class="iconly-boldAdd-User"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Following</h6>
-                                    <h6 class="font-extrabold mb-0">80.000</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card">
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon red mb-2">
-                                        <i class="iconly-boldBookmark"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Saved Post</h6>
-                                    <h6 class="font-extrabold mb-0">112</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<main id="dashboard" tabindex="-1" data-source="data.json" aria-busy="true">
+    <section id="overview" class="an-section" aria-labelledby="overview-title">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+            <div>
+                <h1 id="overview-title" class="an-title">Overview</h1>
+                <p class="an-sub mb-0" id="period-label">&nbsp;</p>
             </div>
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Profile Visit</h4>
-                        </div>
-                        <div class="card-body">
-                            <div id="chart-profile-visit"></div>
-                        </div>
+            <form id="date-form" novalidate>
+                <fieldset id="filters" disabled>
+                    <legend class="visually-hidden">Date range</legend>
+                    <div class="btn-group an-range" role="group">
+                        {% for option in [['7', '7D', 'Last 7 days'], ['30', '30D', 'Last 30 days'], ['90', '90D', 'Last 90 days'],
+                                          ['365', '12M', 'Last 12 months'], ['all', 'All', 'All time'], ['custom', 'Custom', 'Custom range']] %}
+                        <input type="radio" class="btn-check" name="range" id="range-{{ option[0] }}" value="{{ option[0] }}"
+                            autocomplete="off" {{ 'checked' if option[0] == '30' }}>
+                        <label class="btn" for="range-{{ option[0] }}" title="{{ option[2] }}">{{ option[1] }}</label>
+                        {% endfor %}
                     </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-12 col-xl-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Profile Visit</h4>
+                    <div id="custom-range" class="d-none mt-2">
+                        <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                            <input type="date" class="form-control" id="date-from" aria-label="Start date" aria-describedby="date-error">
+                            <input type="date" class="form-control" id="date-to" aria-label="End date" aria-describedby="date-error">
+                            <button type="submit" class="btn btn-primary">Apply</button>
                         </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-primary" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">Europe</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">862</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-europe"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-success" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">America</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">375</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-america"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-success" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">India</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">625</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-india"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-danger" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">Indonesia</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">1025</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-indonesia"></div>
-                                </div>
-                            </div>
-                        </div>
+                        <p id="date-error" class="text-danger small mt-1 mb-0 text-md-end" role="alert"></p>
                     </div>
-                </div>
-                <div class="col-12 col-xl-8">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Latest Comments</h4>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-lg">
-                                    <thead>
-                                        <tr>
-                                            <th>Name</th>
-                                            <th>Comment</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/5.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Si Cantik</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">Congratulations on your graduation!</p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/2.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Si Ganteng</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">Wow amazing design! Can you make another tutorial for
-                                                    this design?</p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/8.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Singh Eknoor</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">What a stunning design! You are so talented and creative!</p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/3.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Rani Jhadav</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">I love your design! It’s so beautiful and unique! How did you learn to do this?</p>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-lg-3">
-            <div class="card">
-                <div class="card-body py-4 px-4">
-                    <div class="d-flex align-items-center">
-                        <div class="avatar avatar-xl">
-                            <img src="assets/static/images/faces/1.jpg" alt="Face 1">
-                        </div>
-                        <div class="ms-3 name">
-                            <h5 class="font-bold">John Duck</h5>
-                            <h6 class="text-muted mb-0">@johnducky</h6>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-header">
-                    <h4>Recent Messages</h4>
-                </div>
-                <div class="card-content pb-4">
-                    <div class="recent-message d-flex px-4 py-3">
-                        <div class="avatar avatar-lg">
-                            <img src="assets/static/images/faces/4.jpg">
-                        </div>
-                        <div class="name ms-4">
-                            <h5 class="mb-1">Hank Schrader</h5>
-                            <h6 class="text-muted mb-0">@johnducky</h6>
-                        </div>
-                    </div>
-                    <div class="recent-message d-flex px-4 py-3">
-                        <div class="avatar avatar-lg">
-                            <img src="assets/static/images/faces/5.jpg">
-                        </div>
-                        <div class="name ms-4">
-                            <h5 class="mb-1">Dean Winchester</h5>
-                            <h6 class="text-muted mb-0">@imdean</h6>
-                        </div>
-                    </div>
-                    <div class="recent-message d-flex px-4 py-3">
-                        <div class="avatar avatar-lg">
-                            <img src="assets/static/images/faces/1.jpg">
-                        </div>
-                        <div class="name ms-4">
-                            <h5 class="mb-1">John Dodol</h5>
-                            <h6 class="text-muted mb-0">@dodoljohn</h6>
-                        </div>
-                    </div>
-                    <div class="px-4">
-                        <button class='btn btn-block btn-xl btn-outline-primary font-bold mt-3'>Start Conversation</button>
-                    </div>
-                </div>
-            </div> 
-            <div class="card">
-                <div class="card-header">
-                    <h4>Visitors Profile</h4>
-                </div>
-                <div class="card-body">
-                    <div id="chart-visitors-profile"></div>
-                </div>
-            </div>
+                </fieldset>
+            </form>
         </div>
     </section>
-</div>
+
+    <div data-view="loading" role="status">
+        <span class="visually-hidden">Loading dashboard data…</span>
+        <div class="row g-3 placeholder-glow" aria-hidden="true">
+            {% for i in range(0, 4) %}
+            <div class="col-12 col-sm-6 col-xxl-3"><div class="card an-card"><div class="card-body">
+                <span class="placeholder col-6"></span><span class="placeholder placeholder-lg col-8 d-block my-3"></span>
+                <span class="placeholder col-10"></span>
+            </div></div></div>
+            {% endfor %}
+            <div class="col-12"><div class="card an-card"><div class="card-body"><span class="placeholder col-12 an-skeleton-chart"></span></div></div></div>
+        </div>
+    </div>
+
+    <div data-view="error" class="card an-card an-state d-none" role="alert">
+        <i class="bi bi-exclamation-triangle text-danger" aria-hidden="true"></i>
+        <h2>We couldn't load the dashboard</h2>
+        <p id="error-message"></p>
+        <button type="button" class="btn btn-primary" id="retry">Try again</button>
+    </div>
+
+    <div data-view="empty" class="card an-card an-state d-none">
+        <i class="bi bi-inbox" aria-hidden="true"></i>
+        <h2>No data yet</h2>
+        <p>The data source loaded, but it has no orders or traffic.</p>
+    </div>
+
+    <div data-view="ready" class="d-none">
+        <div class="row g-3 an-section" id="kpis"></div>
+
+        <section id="trend" class="card an-card an-section" aria-labelledby="trend-title">
+            <div class="card-body">
+                <h2 id="trend-title" class="an-heading">Revenue trend</h2>
+                <p class="an-sub" id="trend-subtitle"></p>
+                <div id="trend-chart" aria-hidden="true"></div>
+                <p class="an-no-data d-none">No paid revenue in this period.</p>
+                <details class="an-details"><summary>View as table</summary>
+                    <div class="table-responsive"><table class="table table-sm" id="trend-table" aria-label="Revenue trend"><thead></thead><tbody></tbody></table></div>
+                </details>
+            </div>
+        </section>
+
+        <div id="breakdown" class="row g-3 an-section">
+            {% for chart in [['category', 'Revenue by category'], ['channel', 'Revenue by channel']] %}
+            <section class="col-12 col-lg-6" aria-labelledby="{{ chart[0] }}-title">
+                <div class="card an-card h-100"><div class="card-body">
+                    <h2 id="{{ chart[0] }}-title" class="an-heading">{{ chart[1] }}</h2>
+                    <div id="{{ chart[0] }}-chart" aria-hidden="true"></div>
+                    <p class="an-no-data d-none">No paid revenue in this period.</p>
+                    <details class="an-details"><summary>View as table</summary>
+                        <table class="table table-sm" id="{{ chart[0] }}-table" aria-label="{{ chart[1] }}"><thead></thead><tbody></tbody></table>
+                    </details>
+                </div></div>
+            </section>
+            {% endfor %}
+        </div>
+
+        <section id="orders" class="card an-card an-section" aria-labelledby="orders-title">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between gap-3 mb-3">
+                    <div>
+                        <h2 id="orders-title" class="an-heading">Orders</h2>
+                        <p class="an-sub mb-0" id="table-summary" role="status"></p>
+                    </div>
+                    <div class="an-table-tools">
+                        <input type="search" id="search" class="form-control" placeholder="Search order, customer, product…" aria-label="Search orders">
+                        <select id="status-filter" class="form-select" aria-label="Filter by status">
+                            <option value="">All statuses</option><option>Paid</option><option>Pending</option><option>Refunded</option>
+                        </select>
+                        <select id="sort-select" class="form-select d-md-none" aria-label="Sort orders">
+                            {% for option in [['date:desc', 'Newest first'], ['date:asc', 'Oldest first'], ['amount:desc', 'Highest amount'],
+                                              ['amount:asc', 'Lowest amount'], ['customer:asc', 'Customer A–Z'], ['customer:desc', 'Customer Z–A'],
+                                              ['id:asc', 'Order ID ascending'], ['id:desc', 'Order ID descending'], ['product:asc', 'Product A–Z'],
+                                              ['product:desc', 'Product Z–A'], ['channel:asc', 'Channel A–Z'], ['channel:desc', 'Channel Z–A'],
+                                              ['status:asc', 'Status A–Z'], ['status:desc', 'Status Z–A']] %}
+                            <option value="{{ option[0] }}">{{ option[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div id="table-wrap" class="table-responsive">
+                    <table class="table align-middle an-table">
+                        <caption class="visually-hidden">Orders in the selected period. Column headers sort the table.</caption>
+                        <thead>
+                            <tr>
+                                {% for column in [['id', 'Order'], ['date', 'Date'], ['customer', 'Customer'], ['product', 'Product'],
+                                                  ['channel', 'Channel'], ['status', 'Status'], ['amount', 'Amount']] %}
+                                <th scope="col" data-sort="{{ column[0] }}" class="{{ 'text-end' if column[0] == 'amount' }}">
+                                    <button type="button">{{ column[1] }} <i class="bi" aria-hidden="true"></i></button>
+                                </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody id="order-rows"></tbody>
+                    </table>
+                </div>
+                <div id="table-empty" class="an-state d-none">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <h3>No matching orders</h3>
+                    <p>Try a different search, status or date range.</p>
+                    <button type="button" class="btn btn-outline-primary" id="clear-filters">Clear search and status</button>
+                </div>
+                <div id="table-footer" class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3">
+                    <label class="d-flex align-items-center gap-2 an-sub">Rows per page
+                        <select id="page-size" class="form-select form-select-sm w-auto"><option>10</option><option>25</option><option>50</option></select>
+                    </label>
+                    <nav aria-label="Order pages"><ul class="pagination pagination-sm mb-0" id="pagination"></ul></nav>
+                </div>
+            </div>
+        </section>
+    </div>
+    <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+    <noscript><p class="alert alert-warning">This dashboard needs JavaScript.</p></noscript>
+</main>
 {% endblock %}
+
 {% block js %}
-<!-- Need: Apexcharts -->
-<script src="assets/extensions/apexcharts/apexcharts.min.js"></script>
-<script src="assets/static/js/pages/dashboard.js"></script>
+<script type="module" src="assets/js/dashboard/main.js"></script>
 {% endblock %}

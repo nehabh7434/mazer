@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Business analytics dashboard built on the Mazer Bootstrap 5 template.">
+    <title>{{ title }} - Northline Analytics</title>
+    <link rel="stylesheet" href="assets/scss/app.scss">
+    <link rel="stylesheet" href="assets/scss/themes/dark/app-dark.scss">
+    <link rel="stylesheet" href="assets/scss/pages/analytics.scss">
+    <link rel="shortcut icon" href="assets/static/images/logo/favicon.svg" type="image/x-icon">
+</head>
+
+<body class="analytics">
+    <script src="assets/static/js/initTheme.js"></script>
+    <a class="visually-hidden-focusable an-skip" href="#dashboard">Skip to content</a>
+    <div id="app">
+        <div id="sidebar">
+            {% include "src/partials/analytics-sidebar.html" %}
+        </div>
+        <div id="main">
+            {% include "src/partials/analytics-navbar.html" %}
+            {% block content %}{% endblock %}
+            {% include "src/partials/analytics-footer.html" %}
+        </div>
+    </div>
+    <script src="assets/static/js/components/dark.js"></script>
+    {% if isDev %}
+    <script src="assets/js/app.js" type="module"></script>
+    {% else %}
+    <script src="assets/compiled/js/app.js"></script>
+    {% endif %}
+    {% block js %}{% endblock %}
+</body>
+
+</html>
