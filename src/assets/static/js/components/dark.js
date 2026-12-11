@@ -1,65 +1,28 @@
-
-const THEME_KEY = "theme"
-
-function toggleDarkTheme() {
-  setTheme(
-    document.documentElement.getAttribute("data-bs-theme") === 'dark'
-      ? "light"
-      : "dark"
-  )
-}
-
-/**
- * Set theme for mazer
- * @param {"dark"|"light"} theme
- * @param {boolean} persist 
- */
-function setTheme(theme, persist = false) {
-  document.body.classList.add(theme)
-  document.documentElement.setAttribute('data-bs-theme', theme)
-  
-  if (persist) {
-    localStorage.setItem(THEME_KEY, theme)
-  }
-}
-
-/**
- * Init theme from setTheme()
- */
-function initTheme() {
-  //If the user manually set a theme, we'll load that
-  const storedTheme = localStorage.getItem(THEME_KEY)
-  if (storedTheme) {
-    return setTheme(storedTheme)
-  }
-  //Detect if the user set his preferred color scheme to dark
-  if (!window.matchMedia) {
-    return
+// Theme switch. Only an explicit choice is saved; otherwise the system preference is followed.
+(function () {
+  const THEME_KEY = 'theme'
+  const toggler = document.getElementById('toggle-dark')
+  const read = () => {
+    try { return localStorage.getItem(THEME_KEY) } catch (e) { return null }
   }
 
-  //Media query to detect dark preference
-  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-
-  //Register change listener
-  mediaQuery.addEventListener("change", (e) =>
-    setTheme(e.matches ? "dark" : "light", true)
-  )
-  return setTheme(mediaQuery.matches ? "dark" : "light", true)
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  const toggler = document.getElementById("toggle-dark")
-  const theme = localStorage.getItem(THEME_KEY)
-
-  if(toggler) {
-    toggler.checked = theme === "dark"
-    
-    toggler.addEventListener("input", (e) => {
-      setTheme(e.target.checked ? "dark" : "light", true)
-    })
+  /** @param {"dark"|"light"} theme */
+  function setTheme(theme, persist = false) {
+    document.body.classList.toggle('dark', theme === 'dark')
+    document.body.classList.toggle('light', theme === 'light')
+    document.documentElement.setAttribute('data-bs-theme', theme)
+    if (toggler) toggler.checked = theme === 'dark'
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme) } catch (e) { /* storage blocked */ }
+    }
   }
 
-});
-
-initTheme()
-
+  setTheme(document.documentElement.getAttribute('data-bs-theme') || 'light')
+  toggler?.addEventListener('change', (e) => setTheme(e.target.checked ? 'dark' : 'light', true))
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!read()) setTheme(e.matches ? 'dark' : 'light')
+  })
+  window.addEventListener('storage', (e) => {
+    if (e.key === THEME_KEY && e.newValue) setTheme(e.newValue)
+  })
+})()
