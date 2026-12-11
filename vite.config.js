@@ -1,79 +1,27 @@
 import { defineConfig, normalizePath, build } from 'vite'
-import fs from 'fs'
 import path, { resolve } from 'path'
 import { fileURLToPath } from 'url';
 import nunjucks from 'vite-plugin-nunjucks'
 import { viteStaticCopy } from 'vite-plugin-static-copy';
-import sidebarItems from "./src/sidebar-items.json"
-import horizontalMenuItems from "./src/horizontal-menu-items.json"
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const root = resolve(__dirname, 'src')
 
-const getFiles = () => {
-    let files = {}
+// Only the analytics dashboard is built. Mazer's demo pages stay in src/ for reference;
+// add them here (and their modules below) to build them again.
+const files = { index: resolve(root, 'index.html') }
 
-    fs.readdirSync(root)
-        .filter(filename => filename.endsWith('.html'))
-        .forEach(filename => {
-            files[filename.slice(0, -5)] = resolve(root, filename)
-        })
-    return files
-}
-
-const files = getFiles()
-
-const getVariables = (mode) => {
-    const variables = {}
-    Object.keys(files).forEach((filename) => {
-        if (filename.includes('layouts')) filename = `layouts/${filename}`
-        variables[filename + '.html'] = {
-            web_title: "Mazer Admin Dashboard",
-            sidebarItems,
-            horizontalMenuItems,
-            isDev: mode === 'development'
-        }
-    })
-    return variables
-}
+const getVariables = (mode) => ({
+    'index.html': { isDev: mode === 'development' }
+})
 
 // Modules and extensions
 // If the value is true, then it will copy the files inside the `dist` folders
 // But if the value is false, it will copy the entire module files and folders
 const modulesToCopy = {
-    "@icon/dripicons": false, // With dist folder = false
-    "@fortawesome/fontawesome-free": false,
-    "rater-js": false,
     "bootstrap-icons": false,
-    apexcharts: true,
-    "perfect-scrollbar": true,
-    flatpickr: true,
-    filepond: true,
-    "filepond-plugin-file-validate-size": true,
-    "filepond-plugin-file-validate-type": true, 
-    "filepond-plugin-image-crop": true,
-    "filepond-plugin-image-exif-orientation": true, 
-    "filepond-plugin-image-filter": true,
-    "filepond-plugin-image-preview": true,
-    "filepond-plugin-image-resize": true,
-    "feather-icons": true,
-    dragula: true,
-    dayjs: false,
-    "chart.js": true,
-    "choices.js": false,
-    parsleyjs: true,
-    sweetalert2: true,
-    summernote: true,
-    jquery: true,
-    quill: true,
-    tinymce: false,
-    "toastify-js": false,
-    "datatables.net": false,
-    "datatables.net-bs5": false,
-    "simple-datatables": true, 
-    jsvectormap: true,
 }
 
 const copyModules = Object.keys(modulesToCopy).map(moduleName => {
